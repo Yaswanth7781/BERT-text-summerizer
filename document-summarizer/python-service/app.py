@@ -4,8 +4,8 @@ from transformers import pipeline
 
 app = FastAPI()
 
-# Load model once
-summarizer = pipeline("summarization", model="facebook/bart-large-cnn")
+# Load T5 model
+summarizer = pipeline("summarization", model="t5-base", tokenizer="t5-base")
 
 class TextData(BaseModel):
     text: str
@@ -14,12 +14,15 @@ class TextData(BaseModel):
 def summarize(data: TextData):
     text = data.text
 
+    # T5 requires prefix
+    text = "summarize: " + text
+
     # Limit size for performance
     text = text[:3000]
 
     result = summarizer(
         text,
-        max_length=500,
+        max_length=150,   # T5 prefers shorter summaries
         min_length=30,
         do_sample=False
     )[0]
